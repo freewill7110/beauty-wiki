@@ -1,7 +1,7 @@
-# Local server for the flow diagram: http://localhost:8766/
+﻿# Local server for outputs/visuals: http://localhost:8766/ (flow), http://localhost:8766/budget
 param([int]$Port = 8766)
 $root = [IO.Path]::GetFullPath($PSScriptRoot)
-$deck = (Get-ChildItem $root -Filter *.html | Select-Object -First 1).FullName
+$routes = @{'' = (Join-Path $root '미국 출시 준비 업무 흐름도.html'); 'budget' = (Join-Path $root '1년차 마케팅 예산 배분.html')}
 $types = @{'.html'='text/html; charset=utf-8';'.jpg'='image/jpeg';'.woff2'='font/woff2'}
 $l = New-Object Net.HttpListener
 $l.Prefixes.Add("http://localhost:$Port/")
@@ -11,7 +11,7 @@ while ($l.IsListening) {
   $c = $l.GetContext()
   try {
     $rel = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath).TrimStart('/')
-    if ($rel) { $f = [IO.Path]::GetFullPath((Join-Path $root $rel)) } else { $f = $deck }
+    if ($routes.ContainsKey($rel)) { $f = $routes[$rel] } else { $f = [IO.Path]::GetFullPath((Join-Path $root $rel)) }
     $ext = [IO.Path]::GetExtension($f).ToLower()
     if ($f.StartsWith($root + '\') -and $types.ContainsKey($ext) -and (Test-Path -LiteralPath $f -PathType Leaf)) {
       $b = [IO.File]::ReadAllBytes($f)
